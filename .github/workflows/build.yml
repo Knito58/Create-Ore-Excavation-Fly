@@ -92,7 +92,7 @@ jobs:
             gameVersions: $ids
           }')
           CODE=$(curl -sS -o response.txt -w '%{http_code}' -H "X-Api-Token: $CF_TOKEN" \
-            -F "metadata=$META" -F "file=@$JAR" \
+            --form-string "metadata=$META" -F "file=@$JAR" \
             "$API/projects/$CF_PROJECT_ID/upload-file")
           echo "HTTP $CODE"; cat response.txt; echo
           test "$CODE" = 200
