@@ -1,10 +1,12 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "pattern": ["BDB", "GCG", "BGB"],
+  "pattern": ["BDB", "GCG", "POP"],
   "key": {
     "B": "minecraft:stone_bricks",
     "G": "minecraft:gold_ingot",
+    "P": "create:powdered_obsidian",
+    "O": "minecraft:obsidian",
     "D": "oreexcavationfly:drill",
     "C": "minecraft:compass"
   },
