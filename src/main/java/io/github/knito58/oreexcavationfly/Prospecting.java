@@ -23,6 +23,12 @@ public final class Prospecting {
         Identifier.fromNamespaceAndPath(OreExcavationFly.MOD_ID, "prospected"),
         b -> b.persistent(Codec.LONG.listOf()).copyOnDeath());
 
+    /**
+     * Forces the attachment type to be registered at mod init. Without this the class loads on first use,
+     * after the player's saved data was already read, and the saved findings are dropped.
+     */
+    public static void init() {}
+
     public static long key(int chunkX, int chunkZ) {
         return ((long) chunkX << 32) | (chunkZ & 0xFFFFFFFFL);
     }
