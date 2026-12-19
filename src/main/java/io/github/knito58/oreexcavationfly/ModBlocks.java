@@ -33,6 +33,12 @@ public final class ModBlocks {
         BuiltInRegistries.DATA_COMPONENT_TYPE, id("fuel"),
         DataComponentType.<Integer>builder().persistent(ExtraCodecs.NON_NEGATIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
 
+    /** Vein chunks stored in a Prospector Stone; carried by the item so the stone keeps its data when mined. */
+    public static final DataComponentType<java.util.List<Long>> STONE_VEINS = Registry.register(
+        BuiltInRegistries.DATA_COMPONENT_TYPE, id("veins"),
+        DataComponentType.<java.util.List<Long>>builder().persistent(com.mojang.serialization.Codec.LONG.listOf())
+            .networkSynchronized(ByteBufCodecs.VAR_LONG.apply(ByteBufCodecs.list())).build());
+
     private static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(OreExcavationFly.MOD_ID, path);
     }

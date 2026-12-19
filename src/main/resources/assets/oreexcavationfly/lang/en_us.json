@@ -55,5 +55,5 @@
   "block.oreexcavationfly.prospector_stone": "Prospector Stone",
   "message.oreexcavationfly.stone.synced": "Prospector Stone synced: %s veins known",
   "message.oreexcavationfly.stone.holds": "This stone holds %s prospected veins. Right-click with a Netherite Ore Vein Finder to exchange them.",
-  "jei.oreexcavationfly.stone_info": "Shared prospecting memory. Right-click it with a Netherite Ore Vein Finder: everything you have prospected is added to the stone, and everything in the stone is added to your own findings. Any number of players can use the same stone."
+  "jei.oreexcavationfly.stone_info": "Shared prospecting memory. Right-click it with a Netherite Ore Vein Finder: everything you have prospected is added to the stone, and everything in the stone is added to your own findings. Any number of players can use the same stone. Mined with a pickaxe, it keeps its veins, so it can be carried off or swapped for an empty one."
 }

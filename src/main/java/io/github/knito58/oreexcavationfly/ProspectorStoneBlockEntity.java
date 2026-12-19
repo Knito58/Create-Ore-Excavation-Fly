@@ -2,6 +2,8 @@ package io.github.knito58.oreexcavationfly;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -28,6 +30,19 @@ public class ProspectorStoneBlockEntity extends BlockEntity {
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         output.store("veins", CODEC, List.copyOf(veins));
+    }
+
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        components.set(ModBlocks.STONE_VEINS, List.copyOf(veins));
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter components) {
+        super.applyImplicitComponents(components);
+        veins.clear();
+        veins.addAll(components.getOrDefault(ModBlocks.STONE_VEINS, List.of()));
     }
 
     @Override
