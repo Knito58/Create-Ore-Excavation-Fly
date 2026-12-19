@@ -39,8 +39,19 @@ public final class Veins {
      * @param item      registry id of the item the drill produces
      * @param weight    relative chance to be picked
      * @param ticksAt32 ticks per item at 32 RPM
+     * @param color     hex colour "RRGGBB" of the radar dot once the vein is prospected; if empty a built-in default is used
      */
-    public record Vein(String id, String name, String item, int weight, int ticksAt32) {
+    public record Vein(String id, String name, String item, int weight, int ticksAt32, String color) {
+        /** Radar colour (RRGGBB, never 0). */
+        public int rgb() {
+            String c = color != null && !color.isBlank() ? color : DEFAULT_COLORS.getOrDefault(id, "C0C0C0");
+            try {
+                return Math.max(1, Integer.parseInt(c.startsWith("#") ? c.substring(1) : c, 16) & 0xFFFFFF);
+            } catch (NumberFormatException e) {
+                return 0xC0C0C0;
+            }
+        }
+
         /** The item this vein yields, or null if the id is malformed or not registered. */
         public Item itemOrNull() {
             Identifier id = item == null ? null : Identifier.tryParse(item);
@@ -52,19 +63,24 @@ public final class Veins {
         }
     }
 
+    /** Colours of the built-in veins; also used for older vein files that have no colour yet. */
+    private static final java.util.Map<String, String> DEFAULT_COLORS = java.util.Map.of(
+        "iron", "D8AF93", "copper", "E77C56", "gold", "FCEE4B", "zinc", "8FA8C8", "coal", "8A8A8A",
+        "redstone", "FF2020", "lapis", "2F5BEA", "diamond", "4EE8E0", "emerald", "20C060");
+
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private static List<Vein> defaults() {
         return List.of(
-            new Vein("iron", null, "minecraft:raw_iron", 30, 100),
-            new Vein("copper", null, "minecraft:raw_copper", 30, 80),
-            new Vein("gold", null, "minecraft:raw_gold", 12, 140),
-            new Vein("zinc", null, "create:raw_zinc", 24, 90),
-            new Vein("coal", null, "minecraft:coal", 30, 60),
-            new Vein("redstone", null, "minecraft:redstone", 14, 100),
-            new Vein("lapis", null, "minecraft:lapis_lazuli", 10, 100),
-            new Vein("diamond", null, "minecraft:diamond", 4, 400),
-            new Vein("emerald", null, "minecraft:emerald", 3, 400)
+            new Vein("iron", null, "minecraft:raw_iron", 30, 100, DEFAULT_COLORS.get("iron")),
+            new Vein("copper", null, "minecraft:raw_copper", 30, 80, DEFAULT_COLORS.get("copper")),
+            new Vein("gold", null, "minecraft:raw_gold", 12, 140, DEFAULT_COLORS.get("gold")),
+            new Vein("zinc", null, "create:raw_zinc", 24, 90, DEFAULT_COLORS.get("zinc")),
+            new Vein("coal", null, "minecraft:coal", 30, 60, DEFAULT_COLORS.get("coal")),
+            new Vein("redstone", null, "minecraft:redstone", 14, 100, DEFAULT_COLORS.get("redstone")),
+            new Vein("lapis", null, "minecraft:lapis_lazuli", 10, 100, DEFAULT_COLORS.get("lapis")),
+            new Vein("diamond", null, "minecraft:diamond", 4, 400, DEFAULT_COLORS.get("diamond")),
+            new Vein("emerald", null, "minecraft:emerald", 3, 400, DEFAULT_COLORS.get("emerald"))
         );
     }
 

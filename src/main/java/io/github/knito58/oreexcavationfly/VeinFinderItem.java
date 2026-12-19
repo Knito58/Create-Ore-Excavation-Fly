@@ -23,7 +23,7 @@ import java.util.Random;
  * dot on the radar HUD: far dots are blurred, near ones sharp. The nearest vein is described
  * in words: far only a direction, closer the vein type, very close the exact chunk.
  * Right-click prints that line in the action bar.
- * Four tiers: Copper, Iron, Brass, Diamond. Each sees farther and sharper, flickers less and is
+ * Five tiers: Copper, Iron, Brass, Diamond, Netherite. Each sees farther and sharper, flickers less and is
  * fooled by fewer false echoes (scattered ordinary ore that looks like a far vein and fades out
  * when approached). False echoes are placed from the world seed, so they stay put.
  * All blurring happens here on the server, so the client never learns more than it shows.
@@ -34,13 +34,14 @@ public class VeinFinderItem extends Item {
     private static final int HUD_INTERVAL = 10;
     /** Fuel is burnt in steps of this many ticks, to keep item updates rare. */
     private static final int BURN_STEP = 20;
-    /** Per tier (Copper, Iron, Brass, Diamond): range multiplier, direction blur multiplier, false echoes per vein cell. */
-    private static final double[] RANGE_FACTOR = {0.75, 1.0, 1.5, 2.0};
-    private static final double[] BLUR_FACTOR = {1.3, 1.0, 0.6, 0.3};
-    private static final double[] ECHOES = {3.0, 1.5, 0.6, 0.0};
+    /** Per tier (Copper, Iron, Brass, Diamond, Netherite): range multiplier, direction blur multiplier, false echoes per vein cell. */
+    private static final double[] RANGE_FACTOR = {0.75, 1.0, 1.5, 2.0, 3.0};
+    private static final double[] BLUR_FACTOR = {1.3, 1.0, 0.6, 0.3, 0.1};
+    private static final double[] ECHOES = {3.0, 1.5, 0.6, 0.0, 0.0};
     private static final int MAX_ECHOES_PER_CELL = 3;
 
-    /** 0 = Copper, 1 = Iron, 2 = Brass, 3 = Diamond. */
+    /** 0 = Copper, 1 = Iron, 2 = Brass, 3 = Diamond, 4 = Netherite. */
+    public static final int NETHERITE = 4;
     public final int tier;
 
     public VeinFinderItem(int tier, Properties properties) {
@@ -135,8 +136,9 @@ public class VeinFinderItem extends Item {
             ItemStack stack = held(player);
             if (stack.isEmpty()) continue;
             boolean on = now % BURN_STEP == 0 ? burn(player, stack) : powered(player, stack);
-            if (now % HUD_INTERVAL != 0 || !(player.level() instanceof ServerLevel level)
-                    || !ServerPlayNetworking.canSend(player, FinderReading.TYPE)) continue;
+            if (now % HUD_INTERVAL != 0 || !(player.level() instanceof ServerLevel level)) continue;
+            if (on) Prospecting.record(player, level);
+            if (!ServerPlayNetworking.canSend(player, FinderReading.TYPE)) continue;
             int tier = ((VeinFinderItem) stack.getItem()).tier;
             ServerPlayNetworking.send(player, on ? scan(level, player, tier)
                 : FinderReading.off(tier, Component.translatable("message.oreexcavationfly.finder.no_fuel")));
@@ -155,6 +157,7 @@ public class VeinFinderItem extends Item {
                 Component.translatable("message.oreexcavationfly.finder.no_veins_here"), List.of());
         }
 
+        java.util.Set<Long> known = Prospecting.get(player);
         List<FinderReading.Dot> dots = new ArrayList<>();
         Veins.Located best = null;
         double bestDist = Double.MAX_VALUE, bestAngle = 0;
@@ -164,11 +167,14 @@ public class VeinFinderItem extends Item {
             // Radar position: from the player's exact position to the vein chunk's centre, in chunks.
             double dx = l.chunkX() + 0.5 - player.getX() / 16.0;
             double dz = l.chunkZ() + 0.5 - player.getZ() / 16.0;
-            double angle = Math.atan2(dz, dx) + blur(l.chunkX(), l.chunkZ(), d, range, exactRange) * BLUR_FACTOR[tier];
+            // A vein that was prospected before is known exactly, however far away.
+            boolean found = known.contains(Prospecting.key(l.chunkX(), l.chunkZ()));
+            double angle = Math.atan2(dz, dx) + (found ? 0 : blur(l.chunkX(), l.chunkZ(), d, range, exactRange) * BLUR_FACTOR[tier]);
             double dist = Math.hypot(dx, dz);
-            int sharp = d <= exactRange ? 2 : d <= typeRange ? 1 : 0;
+            int sharp = found || d <= exactRange ? 2 : d <= typeRange ? 1 : 0;
             if (sharp == 0) dist = Math.max(typeRange, Math.round(dist / 4.0) * 4.0); // far: rough distance only
-            dots.add(new FinderReading.Dot((float) angle, (float) dist, sharp));
+            dots.add(new FinderReading.Dot((float) angle, (float) dist, sharp, found ? l.vein().rgb() : 0));
+            if (found) d = Math.min(d, exactRange); // the text treats it as an exact find
             if (d < bestDist) {
                 bestDist = d;
                 best = l;
@@ -183,7 +189,7 @@ public class VeinFinderItem extends Item {
             double dx = e[0] + 0.5 - player.getX() / 16.0;
             double dz = e[1] + 0.5 - player.getZ() / 16.0;
             double angle = Math.atan2(dz, dx) + blur(e[0], e[1], d, range, exactRange) * BLUR_FACTOR[tier];
-            dots.add(new FinderReading.Dot((float) angle, (float) Math.max(typeRange, Math.round(Math.hypot(dx, dz) / 4.0) * 4.0), 0));
+            dots.add(new FinderReading.Dot((float) angle, (float) Math.max(typeRange, Math.round(Math.hypot(dx, dz) / 4.0) * 4.0), 0, 0));
             if (d < bestDist && bestDist > typeRange) { // a real vein inside the type ring always wins
                 bestDist = d;
                 best = new Veins.Located(null, e[0], e[1]);

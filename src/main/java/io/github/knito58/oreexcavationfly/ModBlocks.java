@@ -23,7 +23,9 @@ public final class ModBlocks {
 
     public static DrillBlock DRILL;
     public static BlockEntityType<DrillBlockEntity> DRILL_BE;
-    /** The Vein Finder tiers, lowest first: Copper, Iron, Brass, Diamond. The Iron one keeps the old id. */
+    public static ProspectorStoneBlock PROSPECTOR_STONE;
+    public static BlockEntityType<ProspectorStoneBlockEntity> PROSPECTOR_STONE_BE;
+    /** The Vein Finder tiers, lowest first: Copper, Iron, Brass, Diamond, Netherite. The Iron one keeps the old id. */
     public static Item VEIN_FINDER;
     public static java.util.List<Item> FINDERS;
     /** Ticks of scanning left from the coal burning in a Vein Finder. */
@@ -51,9 +53,17 @@ public final class ModBlocks {
             BuiltInRegistries.ITEM, itemKey,
             new BlockItem(DRILL, new Item.Properties().setId(itemKey).useBlockDescriptionPrefix())
         );
+        ResourceKey<Block> stoneKey = ResourceKey.create(Registries.BLOCK, id("prospector_stone"));
+        PROSPECTOR_STONE = Registry.register(BuiltInRegistries.BLOCK, stoneKey,
+            new ProspectorStoneBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).setId(stoneKey)));
+        ResourceKey<Item> stoneItemKey = ResourceKey.create(Registries.ITEM, id("prospector_stone"));
+        Registry.register(BuiltInRegistries.ITEM, stoneItemKey,
+            new BlockItem(PROSPECTOR_STONE, new Item.Properties().setId(stoneItemKey).useBlockDescriptionPrefix()));
+        PROSPECTOR_STONE_BE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("prospector_stone"),
+            new BlockEntityType<>(ProspectorStoneBlockEntity::new, Set.of(PROSPECTOR_STONE)));
         Item copper = finder("copper_vein_finder", 0);
         VEIN_FINDER = finder("vein_finder", 1);
-        FINDERS = java.util.List.of(copper, VEIN_FINDER, finder("brass_vein_finder", 2), finder("diamond_vein_finder", 3));
+        FINDERS = java.util.List.of(copper, VEIN_FINDER, finder("brass_vein_finder", 2), finder("diamond_vein_finder", 3), finder("netherite_vein_finder", 4));
         DRILL_BE = Registry.register(
             BuiltInRegistries.BLOCK_ENTITY_TYPE, id("drill"),
             new BlockEntityType<>(DrillBlockEntity::new, Set.of(DRILL))

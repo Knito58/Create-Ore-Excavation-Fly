@@ -5,6 +5,9 @@ Ore veins and a drill powered by rotational force, for **Create Fly** on **Minec
 - **Ore veins** in every world, generated from the world seed. Vein types are JSON files in `config/oreexcavationfly/veins/`.
 - **Ore Drill**: a single block. Place it on a vein, rotate it, and it outputs ore into the vault, barrel or chest in front of it.
 - **Ore Vein Finder**: a prospecting tool. Far away it gives a rough direction, closer the vein type, very close the exact chunk. Ranges are configurable.
+- **Five finder tiers**: Copper, Iron, Brass, Diamond and Netherite (smithing table: netherite upgrade template + Diamond finder + netherite ingot). All burn coal.
+- **Prospecting**: while a finder is on, every vein chunk you stand in is remembered in your player data. Found veins show on the radar as dots in the vein's colour (the `color` field in each vein JSON, hex `RRGGBB`) and at their exact position.
+- **Prospector Stone**: a shared memory block. Right-click it with a Netherite finder to add all your findings to the stone and all of the stone's findings to you.
 - Optional: Mod Menu and Cloth Config screen, Jade tooltip, JEI info pages.
 
 Requires Create Fly and Fabric API. Built and tested against the unofficial Create Fly 26.3 port.

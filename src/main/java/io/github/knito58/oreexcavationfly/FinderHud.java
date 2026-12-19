@@ -13,7 +13,7 @@ import java.util.Random;
 
 /**
  * Client side: a round green radar in the top-left corner while a Vein Finder is held.
- * Up is where the player looks. Each light green dot is a possible vein: fuzzy when far,
+ * Up is where the player looks. Each light green dot is a possible vein, a coloured dot a prospected one: fuzzy when far,
  * sharp when close. A sweep line turns round and lights the dots up as it passes.
  * The inner rings mark the type and exact ranges. Copper, Iron and Brass finders flicker now and then.
  */
@@ -23,8 +23,8 @@ public class FinderHud implements ClientModInitializer {
     private static int R = 64;
     private static final int BG = 0xC0001A00, RING = 0x2AD02A, DOT = 0x90FF90, TEXT = 0xFF90FF90;
     /** Sweep period in ms, and flicker pause range in seconds (0 = never), per tier. */
-    private static final int[] SWEEP_MS = {4500, 4000, 3000, 2000};
-    private static final int[] FLICKER_MIN = {5, 10, 60, 0}, FLICKER_MAX = {15, 30, 180, 0};
+    private static final int[] SWEEP_MS = {4500, 4000, 3000, 2000, 1500};
+    private static final int[] FLICKER_MIN = {5, 10, 60, 0, 0}, FLICKER_MAX = {15, 30, 180, 0, 0};
 
     private static final Random RANDOM = new Random();
     private static FinderReading last;
@@ -70,7 +70,7 @@ public class FinderHud implements ClientModInitializer {
         g.text(mc.font, "N", cx - 2 - (int) Math.round(Math.cos(-Math.PI / 2 - yaw) * (R - 6)),
             cy - 4 - (int) Math.round(Math.sin(-Math.PI / 2 - yaw) * (R - 6)), argb(RING, 0.8), false);
 
-        int tier = Math.max(0, Math.min(3, r.tier()));
+        int tier = Math.max(0, Math.min(4, r.tier()));
         boolean flicker = flicker(now, tier);
         double sweep = 2 * Math.PI * (now % SWEEP_MS[tier]) / SWEEP_MS[tier];
         if (!flicker) {
@@ -82,6 +82,10 @@ public class FinderHud implements ClientModInitializer {
                 // How long ago the sweep passed this dot, as a fraction of a turn: fresh dots glow.
                 double since = Math.floorMod((long) ((sweep - Math.atan2(by - cy, bx - cx)) * 1000), (long) (2000 * Math.PI)) / (2000 * Math.PI);
                 double glow = 1.0 - 0.7 * since;
+                if (d.color() != 0) { // prospected: solid dot in the vein's colour
+                    disc(g, bx, by, 2 + big, argb(d.color(), Math.max(0.6, glow)));
+                    continue;
+                }
                 switch (d.sharp()) {
                     case 0 -> disc(g, bx, by, 2 + big, argb(DOT, 0.45 * glow));
                     case 1 -> disc(g, bx, by, 1 + big, argb(DOT, 0.85 * glow));

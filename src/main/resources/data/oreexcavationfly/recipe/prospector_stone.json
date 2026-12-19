@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["BGB", "GCG", "BGB"],
+  "key": {
+    "B": "minecraft:stone_bricks",
+    "G": "minecraft:gold_ingot",
+    "C": "minecraft:compass"
+  },
+  "result": { "id": "oreexcavationfly:prospector_stone" }
+}
