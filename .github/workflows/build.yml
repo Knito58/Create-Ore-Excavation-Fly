@@ -88,7 +88,7 @@ jobs:
             displayName: $name,
             releaseType: "release",
             changelogType: "markdown",
-            changelog: "Fix: the Ore Drill now drops itself when mined in survival. It can be mined with a pickaxe or axe of iron level or better.",
+            changelog: "New: Netherite Ore Vein Finder (smithing upgrade from the Diamond finder with a netherite upgrade template and a netherite ingot; 48 chunk range, no false echoes). New: prospecting. A finder that is on remembers the veins you walk over; found veins show on the radar as coloured dots (colours per vein in the client config). New: Prospector Stone, a shared memory block: right-click it with a Netherite finder to exchange findings both ways. It keeps its data when mined (needs a diamond pickaxe) and shows its contents in the tooltip.",
             gameVersions: $ids
           }')
           CODE=$(curl -sS -o response.txt -w '%{http_code}' -H "X-Api-Token: $CF_TOKEN" \
@@ -100,4 +100,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v$VERSION" "$JAR" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v$VERSION" --notes "Fix: the Ore Drill now drops itself when mined in survival (pickaxe or axe, iron level). Requires Create Fly (unofficial 26.3 port) and Fabric API."
+          gh release create "v$VERSION" "$JAR" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v$VERSION" --notes "New: Netherite Ore Vein Finder (48 chunk range, no false echoes). New: prospecting, found veins show on the radar as coloured dots. New: Prospector Stone, a shared memory block that exchanges findings with a Netherite finder and keeps its data when mined. Requires Create Fly (unofficial 26.3 port) and Fabric API."
