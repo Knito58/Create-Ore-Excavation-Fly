@@ -44,11 +44,16 @@
   "item.oreexcavationfly.diamond_vein_finder": "Diamond Ore Vein Finder",
   "message.oreexcavationfly.finder.no_fuel": "No coal: put coal or charcoal in your inventory",
   "config.oreexcavationfly.finderSecondsPerCoal": "Seconds one coal lasts",
-  "jei.oreexcavationfly.finder_tiers": "Tiers: Copper (crafted) sees 12 chunks, is easily fooled by false echoes and flickers a lot. Iron sees 16 chunks, Brass 24 and Diamond 32; each aims better, shows fewer false echoes and flickers less. Diamond shows none and never flickers. Upgrade on the smithing table: redstone torch + finder + iron block, brass block or diamond block. The coal inside carries over.",
+  "jei.oreexcavationfly.finder_tiers": "Tiers: Copper (crafted) sees 12 chunks, is easily fooled by false echoes and flickers a lot. Iron sees 16 chunks, Brass 24, Diamond 32 and Netherite 48; each aims better, shows fewer false echoes and flickers less. Diamond and Netherite show no false echoes and never flicker. Upgrade on the smithing table: redstone torch + finder + iron block, brass block or diamond block; Diamond to Netherite is like armor: netherite upgrade template + finder + netherite ingot. The coal inside carries over. While a finder is on, every vein chunk you stand in is remembered and shows on the radar in the vein's colour.",
   "item.oreexcavationfly.copper_vein_finder": "Copper Ore Vein Finder",
   "item.oreexcavationfly.brass_vein_finder": "Brass Ore Vein Finder",
   "config.oreexcavationfly.finderRadarRadius": "Radar size (radius in GUI pixels)",
   "message.oreexcavationfly.finder.no_veins_here": "No ore veins in this dimension",
   "config.oreexcavationfly.drill": "Drill",
-  "config.oreexcavationfly.drillStressImpact": "Drill stress impact (SU per RPM)"
+  "config.oreexcavationfly.drillStressImpact": "Drill stress impact (SU per RPM)",
+  "item.oreexcavationfly.netherite_vein_finder": "Netherite Ore Vein Finder",
+  "block.oreexcavationfly.prospector_stone": "Prospector Stone",
+  "message.oreexcavationfly.stone.synced": "Prospector Stone synced: %s veins known",
+  "message.oreexcavationfly.stone.holds": "This stone holds %s prospected veins. Right-click with a Netherite Ore Vein Finder to exchange them.",
+  "jei.oreexcavationfly.stone_info": "Shared prospecting memory. Right-click it with a Netherite Ore Vein Finder: everything you have prospected is added to the stone, and everything in the stone is added to your own findings. Any number of players can use the same stone. Mined with a pickaxe, it keeps its veins, so it can be carried off or swapped for an empty one."
 }

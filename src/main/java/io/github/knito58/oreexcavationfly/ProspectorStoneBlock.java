@@ -1,0 +1,52 @@
+package io.github.knito58.oreexcavationfly;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+
+/**
+ * Shared prospecting memory. Right-click with a Netherite Vein Finder: the player's findings go into
+ * the stone and the stone's findings go to the player. Bare hand: shows how many veins it holds.
+ */
+public class ProspectorStoneBlock extends Block implements EntityBlock {
+    public ProspectorStoneBlock(Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new ProspectorStoneBlockEntity(pos, state);
+    }
+
+    @Override
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+                                          InteractionHand hand, BlockHitResult hit) {
+        if (!(stack.getItem() instanceof VeinFinderItem finder) || finder.tier != VeinFinderItem.NETHERITE) {
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
+        }
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof ProspectorStoneBlockEntity stone) {
+            boolean stoneGrew = stone.veins().addAll(Prospecting.get(player));
+            Prospecting.add(player, stone.veins());
+            if (stoneGrew) stone.setChanged();
+            player.sendOverlayMessage(Component.translatable("message.oreexcavationfly.stone.synced", stone.veins().size()));
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof ProspectorStoneBlockEntity stone) {
+            player.sendOverlayMessage(Component.translatable("message.oreexcavationfly.stone.holds", stone.veins().size()));
+        }
+        return InteractionResult.SUCCESS;
+    }
+}

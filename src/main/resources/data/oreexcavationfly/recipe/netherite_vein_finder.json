@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "minecraft:netherite_upgrade_smithing_template",
+  "base": "oreexcavationfly:diamond_vein_finder",
+  "addition": "minecraft:netherite_ingot",
+  "result": {
+    "id": "oreexcavationfly:netherite_vein_finder"
+  }
+}
