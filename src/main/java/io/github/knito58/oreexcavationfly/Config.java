@@ -31,6 +31,9 @@ public class Config {
     /** Seconds of scanning one coal or charcoal lasts. */
     public int finderSecondsPerCoal = 240;
 
+    /** Radar dot colour (RRGGBB) per vein id, for prospected veins. Client side: every player picks their own. */
+    public java.util.Map<String, String> finderVeinColors = new java.util.TreeMap<>(Veins.DEFAULT_COLORS);
+
     // --- drill and veins ---
     /** Stress impact of the drill in SU per RPM (Create's mechanical drill uses 4). */
     public double drillStressImpact = 8.0;
@@ -45,6 +48,7 @@ public class Config {
         finderRadarRadius = Math.max(24, Math.min(160, finderRadarRadius));
         finderSecondsPerCoal = Math.max(30, Math.min(1200, finderSecondsPerCoal));
         drillStressImpact = Math.max(0, Math.min(1024, drillStressImpact));
+        if (finderVeinColors == null) finderVeinColors = new java.util.TreeMap<>(Veins.DEFAULT_COLORS);
         if (veinDimensions == null) veinDimensions = java.util.List.of("minecraft:overworld");
     }
 

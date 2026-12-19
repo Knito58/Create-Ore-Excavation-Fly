@@ -64,9 +64,9 @@ public final class Veins {
     }
 
     /** Colours of the built-in veins; also used for older vein files that have no colour yet. */
-    private static final java.util.Map<String, String> DEFAULT_COLORS = java.util.Map.of(
-        "iron", "D8AF93", "copper", "E77C56", "gold", "FCEE4B", "zinc", "8FA8C8", "coal", "8A8A8A",
-        "redstone", "FF2020", "lapis", "2F5BEA", "diamond", "4EE8E0", "emerald", "20C060");
+    static final java.util.Map<String, String> DEFAULT_COLORS = java.util.Map.of(
+        "iron", "FFFFFF", "copper", "FF8C00", "gold", "FFE000", "zinc", "808080", "coal", "000000",
+        "redstone", "FF0000", "lapis", "2060FF", "diamond", "80D8FF", "emerald", "00FF00");
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 

@@ -173,7 +173,7 @@ public class VeinFinderItem extends Item {
             double dist = Math.hypot(dx, dz);
             int sharp = found || d <= exactRange ? 2 : d <= typeRange ? 1 : 0;
             if (sharp == 0) dist = Math.max(typeRange, Math.round(dist / 4.0) * 4.0); // far: rough distance only
-            dots.add(new FinderReading.Dot((float) angle, (float) dist, sharp, found ? l.vein().rgb() : 0));
+            dots.add(new FinderReading.Dot((float) angle, (float) dist, sharp, found ? l.vein().rgb() : 0, found ? l.vein().id() : ""));
             if (found) d = Math.min(d, exactRange); // the text treats it as an exact find
             if (d < bestDist) {
                 bestDist = d;
@@ -189,7 +189,7 @@ public class VeinFinderItem extends Item {
             double dx = e[0] + 0.5 - player.getX() / 16.0;
             double dz = e[1] + 0.5 - player.getZ() / 16.0;
             double angle = Math.atan2(dz, dx) + blur(e[0], e[1], d, range, exactRange) * BLUR_FACTOR[tier];
-            dots.add(new FinderReading.Dot((float) angle, (float) Math.max(typeRange, Math.round(Math.hypot(dx, dz) / 4.0) * 4.0), 0, 0));
+            dots.add(new FinderReading.Dot((float) angle, (float) Math.max(typeRange, Math.round(Math.hypot(dx, dz) / 4.0) * 4.0), 0, 0, ""));
             if (d < bestDist && bestDist > typeRange) { // a real vein inside the type ring always wins
                 bestDist = d;
                 best = new Veins.Located(null, e[0], e[1]);

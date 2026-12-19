@@ -83,7 +83,12 @@ public class FinderHud implements ClientModInitializer {
                 double since = Math.floorMod((long) ((sweep - Math.atan2(by - cy, bx - cx)) * 1000), (long) (2000 * Math.PI)) / (2000 * Math.PI);
                 double glow = 1.0 - 0.7 * since;
                 if (d.color() != 0) { // prospected: solid dot in the vein's colour
-                    disc(g, bx, by, 2 + big, argb(d.color(), Math.max(0.6, glow)));
+                    int rgb = color(d);
+                    double a = Math.max(0.6, glow);
+                    // Outline in black or white, whichever contrasts, so black coal and white iron both show.
+                    boolean light = ((rgb >> 16 & 255) * 3 + (rgb >> 8 & 255) * 6 + (rgb & 255)) / 10 > 110;
+                    disc(g, bx, by, 3 + big, argb(light ? 0x000000 : 0xFFFFFF, a));
+                    disc(g, bx, by, 2 + big, argb(rgb, a));
                     continue;
                 }
                 switch (d.sharp()) {
@@ -104,6 +109,19 @@ public class FinderHud implements ClientModInitializer {
         g.fill(cx - 1, cy - 1, cx + 2, cy + 2, 0xFFFFFFFF); // the player
         g.fill(cx, cy - 4, cx + 1, cy - 1, 0xFFFFFFFF);     // facing
         g.text(mc.font, r.text(), MARGIN, MARGIN + 2 * R + 5, TEXT, true);
+    }
+
+    /** The player's own colour for this vein type, else the colour the server sent. */
+    private static int color(FinderReading.Dot d) {
+        String hex = Config.get().finderVeinColors.get(d.vein());
+        if (hex != null) {
+            try {
+                return Integer.parseInt(hex.startsWith("#") ? hex.substring(1) : hex, 16) & 0xFFFFFF;
+            } catch (NumberFormatException ignored) {
+                // fall through to the server colour
+            }
+        }
+        return d.color();
     }
 
     /** Lower tiers flicker for a moment now and then. */
