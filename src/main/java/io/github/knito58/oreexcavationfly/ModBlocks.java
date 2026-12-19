@@ -64,7 +64,7 @@ public final class ModBlocks {
             new ProspectorStoneBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).setId(stoneKey)));
         ResourceKey<Item> stoneItemKey = ResourceKey.create(Registries.ITEM, id("prospector_stone"));
         Registry.register(BuiltInRegistries.ITEM, stoneItemKey,
-            new BlockItem(PROSPECTOR_STONE, new Item.Properties().setId(stoneItemKey).useBlockDescriptionPrefix()));
+            new ProspectorStoneItem(PROSPECTOR_STONE, new Item.Properties().setId(stoneItemKey).useBlockDescriptionPrefix()));
         PROSPECTOR_STONE_BE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("prospector_stone"),
             new BlockEntityType<>(ProspectorStoneBlockEntity::new, Set.of(PROSPECTOR_STONE)));
         Item copper = finder("copper_vein_finder", 0);
