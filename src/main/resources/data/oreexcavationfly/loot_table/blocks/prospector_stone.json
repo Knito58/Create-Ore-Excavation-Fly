@@ -2,16 +2,16 @@
   "type": "minecraft:block",
   "pools": [{
     "rolls": 1,
+    "condition": { "type": "minecraft:survives_explosion" },
     "entries": [{
       "type": "minecraft:item",
       "name": "oreexcavationfly:prospector_stone",
-      "functions": [{
-        "function": "minecraft:copy_components",
+      "modifier": [{
+        "type": "minecraft:copy_components",
         "source": "block_entity",
         "include": ["oreexcavationfly:veins"]
       }]
-    }],
-    "conditions": [{ "condition": "minecraft:survives_explosion" }]
+    }]
   }],
   "random_sequence": "oreexcavationfly:blocks/prospector_stone"
 }
