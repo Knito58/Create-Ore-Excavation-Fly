@@ -61,7 +61,7 @@ public final class ModBlocks {
         );
         ResourceKey<Block> stoneKey = ResourceKey.create(Registries.BLOCK, id("prospector_stone"));
         PROSPECTOR_STONE = Registry.register(BuiltInRegistries.BLOCK, stoneKey,
-            new ProspectorStoneBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).setId(stoneKey)));
+            new ProspectorStoneBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OBSIDIAN).setId(stoneKey)));
         ResourceKey<Item> stoneItemKey = ResourceKey.create(Registries.ITEM, id("prospector_stone"));
         Registry.register(BuiltInRegistries.ITEM, stoneItemKey,
             new BlockItem(PROSPECTOR_STONE, new Item.Properties().setId(stoneItemKey).useBlockDescriptionPrefix()));
