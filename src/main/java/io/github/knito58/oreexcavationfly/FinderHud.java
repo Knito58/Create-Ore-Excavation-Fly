@@ -85,9 +85,7 @@ public class FinderHud implements ClientModInitializer {
                 if (d.color() != 0) { // prospected: solid dot in the vein's colour
                     int rgb = color(d);
                     double a = Math.max(0.6, glow);
-                    // Outline in black or white, whichever contrasts, so black coal and white iron both show.
-                    boolean light = ((rgb >> 16 & 255) * 3 + (rgb >> 8 & 255) * 6 + (rgb & 255)) / 10 > 110;
-                    disc(g, bx, by, 3 + big, argb(light ? 0x000000 : 0xFFFFFF, a));
+                    disc(g, bx, by, 3 + big, argb(0xFFFFFF, a)); // white outline: marks a prospected vein
                     disc(g, bx, by, 2 + big, argb(rgb, a));
                     continue;
                 }
