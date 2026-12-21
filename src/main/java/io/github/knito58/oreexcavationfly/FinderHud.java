@@ -114,7 +114,7 @@ public class FinderHud implements ClientModInitializer {
         String hex = Config.get().finderVeinColors.get(d.vein());
         if (hex != null) {
             try {
-                return Integer.parseInt(hex.startsWith("#") ? hex.substring(1) : hex, 16) & 0xFFFFFF;
+                return Veins.parseHex(hex);
             } catch (NumberFormatException ignored) {
                 // fall through to the server colour
             }

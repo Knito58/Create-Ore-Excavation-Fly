@@ -38,19 +38,20 @@ public class ModMenuIntegration implements ModMenuApi {
                 .setDefaultValue(64).setMin(24).setMax(160).setSaveConsumer(v -> c.finderRadarRadius = v).build());
             ConfigCategory colors = b.getOrCreateCategory(Component.translatable("config.oreexcavationfly.colors"));
             for (Veins.Vein v : Veins.ALL) {
-                int def = Integer.parseInt(Veins.DEFAULT_COLORS.getOrDefault(v.id(), "C0C0C0"), 16);
-                int cur = def;
-                String hex = c.finderVeinColors.get(v.id());
-                if (hex != null) {
-                    try {
-                        cur = Integer.parseInt(hex.startsWith("#") ? hex.substring(1) : hex, 16) & 0xFFFFFF;
-                    } catch (NumberFormatException ignored) {
-                        // keep the default
-                    }
-                }
-                colors.addEntry(e.startColorField(v.displayName(), cur)
+                String def = Veins.DEFAULT_COLORS.getOrDefault(v.id(), "C0C0C0");
+                String cur = c.finderVeinColors.getOrDefault(v.id(), def);
+                colors.addEntry(e.startStrField(v.displayName(), cur)
                     .setDefaultValue(def)
-                    .setSaveConsumer(rgb -> c.finderVeinColors.put(v.id(), String.format("%06X", rgb & 0xFFFFFF)))
+                    .setTooltip(Component.translatable("config.oreexcavationfly.colorHint"))
+                    .setErrorSupplier(text -> {
+                        try {
+                            Veins.parseHex(text);
+                            return java.util.Optional.empty();
+                        } catch (NumberFormatException ex) {
+                            return java.util.Optional.of(Component.translatable("config.oreexcavationfly.colorInvalid"));
+                        }
+                    })
+                    .setSaveConsumer(text -> c.finderVeinColors.put(v.id(), String.format("%06X", Veins.parseHex(text))))
                     .build());
             }
             ConfigCategory drill = b.getOrCreateCategory(Component.translatable("config.oreexcavationfly.drill"));

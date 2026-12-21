@@ -46,7 +46,7 @@ public final class Veins {
         public int rgb() {
             String c = color != null && !color.isBlank() ? color : DEFAULT_COLORS.getOrDefault(id, "C0C0C0");
             try {
-                return Math.max(1, Integer.parseInt(c.startsWith("#") ? c.substring(1) : c, 16) & 0xFFFFFF);
+                return Math.max(1, parseHex(c));
             } catch (NumberFormatException e) {
                 return 0xC0C0C0;
             }
@@ -61,6 +61,15 @@ public final class Veins {
         public Component displayName() {
             return name != null && !name.isBlank() ? Component.literal(name) : Component.translatable("vein.oreexcavationfly." + id);
         }
+    }
+
+    /** Parses a colour typed as RRGGBB, #RRGGBB, $RRGGBB or 0xRRGGBB. Throws NumberFormatException if it is not a valid 6 digit hex value. */
+    public static int parseHex(String text) {
+        String t = text.trim();
+        if (t.startsWith("#") || t.startsWith("$")) t = t.substring(1);
+        else if (t.startsWith("0x") || t.startsWith("0X")) t = t.substring(2);
+        if (t.length() != 6) throw new NumberFormatException(text);
+        return Integer.parseInt(t, 16);
     }
 
     /** Colours of the built-in veins; also used for older vein files that have no colour yet. */
