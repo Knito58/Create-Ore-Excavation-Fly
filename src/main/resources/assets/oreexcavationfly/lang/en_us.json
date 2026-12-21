@@ -49,6 +49,7 @@
   "item.oreexcavationfly.brass_vein_finder": "Brass Ore Vein Finder",
   "config.oreexcavationfly.finderRadarRadius": "Radar size (radius in GUI pixels)",
   "message.oreexcavationfly.finder.no_veins_here": "No ore veins in this dimension",
+  "config.oreexcavationfly.colors": "Radar colours",
   "config.oreexcavationfly.drill": "Drill",
   "config.oreexcavationfly.drillStressImpact": "Drill stress impact (SU per RPM)",
   "item.oreexcavationfly.netherite_vein_finder": "Netherite Ore Vein Finder",

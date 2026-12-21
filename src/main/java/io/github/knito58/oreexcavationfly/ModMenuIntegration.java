@@ -36,6 +36,23 @@ public class ModMenuIntegration implements ModMenuApi {
                 .setDefaultValue(240).setMin(30).setMax(1200).setSaveConsumer(v -> c.finderSecondsPerCoal = v).build());
             finder.addEntry(e.startIntField(Component.translatable("config.oreexcavationfly.finderRadarRadius"), c.finderRadarRadius)
                 .setDefaultValue(64).setMin(24).setMax(160).setSaveConsumer(v -> c.finderRadarRadius = v).build());
+            ConfigCategory colors = b.getOrCreateCategory(Component.translatable("config.oreexcavationfly.colors"));
+            for (Veins.Vein v : Veins.ALL) {
+                int def = Integer.parseInt(Veins.DEFAULT_COLORS.getOrDefault(v.id(), "C0C0C0"), 16);
+                int cur = def;
+                String hex = c.finderVeinColors.get(v.id());
+                if (hex != null) {
+                    try {
+                        cur = Integer.parseInt(hex.startsWith("#") ? hex.substring(1) : hex, 16) & 0xFFFFFF;
+                    } catch (NumberFormatException ignored) {
+                        // keep the default
+                    }
+                }
+                colors.addEntry(e.startColorField(v.displayName(), cur)
+                    .setDefaultValue(def)
+                    .setSaveConsumer(rgb -> c.finderVeinColors.put(v.id(), String.format("%06X", rgb & 0xFFFFFF)))
+                    .build());
+            }
             ConfigCategory drill = b.getOrCreateCategory(Component.translatable("config.oreexcavationfly.drill"));
             drill.addEntry(e.startDoubleField(Component.translatable("config.oreexcavationfly.drillStressImpact"), c.drillStressImpact)
                 .setDefaultValue(8.0).setMin(0).setMax(1024).setSaveConsumer(v -> c.drillStressImpact = v).build());
