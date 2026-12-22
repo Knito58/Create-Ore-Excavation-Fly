@@ -137,7 +137,7 @@ public class VeinFinderItem extends Item {
             if (stack.isEmpty()) continue;
             boolean on = now % BURN_STEP == 0 ? burn(player, stack) : powered(player, stack);
             if (now % HUD_INTERVAL != 0 || !(player.level() instanceof ServerLevel level)) continue;
-            if (on) Prospecting.record(player, level);
+            if (on && ((VeinFinderItem) stack.getItem()).tier == NETHERITE) Prospecting.record(player, level);
             if (!ServerPlayNetworking.canSend(player, FinderReading.TYPE)) continue;
             int tier = ((VeinFinderItem) stack.getItem()).tier;
             ServerPlayNetworking.send(player, on ? scan(level, player, tier)
@@ -157,7 +157,8 @@ public class VeinFinderItem extends Item {
                 Component.translatable("message.oreexcavationfly.finder.no_veins_here"), List.of());
         }
 
-        java.util.Set<Long> known = Prospecting.get(player);
+        // Only the Netherite finder remembers and shows prospected veins.
+        java.util.Set<Long> known = tier == NETHERITE ? Prospecting.get(player) : java.util.Set.of();
         List<FinderReading.Dot> dots = new ArrayList<>();
         Veins.Located best = null;
         double bestDist = Double.MAX_VALUE, bestAngle = 0;
