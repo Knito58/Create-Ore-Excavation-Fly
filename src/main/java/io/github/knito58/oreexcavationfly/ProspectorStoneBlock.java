@@ -30,8 +30,10 @@ public class ProspectorStoneBlock extends Block implements EntityBlock {
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                           InteractionHand hand, BlockHitResult hit) {
-        if (!(stack.getItem() instanceof VeinFinderItem finder) || finder.tier != VeinFinderItem.NETHERITE) {
-            return InteractionResult.TRY_WITH_EMPTY_HAND;
+        if (!(stack.getItem() instanceof VeinFinderItem finder)) return InteractionResult.TRY_WITH_EMPTY_HAND;
+        if (finder.tier != VeinFinderItem.NETHERITE) {
+            if (!level.isClientSide()) player.sendOverlayMessage(Component.translatable("message.oreexcavationfly.stone.netherite_only"));
+            return InteractionResult.SUCCESS;
         }
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof ProspectorStoneBlockEntity stone) {
             boolean stoneGrew = stone.veins().addAll(Prospecting.get(player));
