@@ -85,12 +85,12 @@ jobs:
           echo "$VERSIONS" | jq -e '[.[] | select(.name=="Fabric")] | length > 0' >/dev/null || { echo "CurseForge does not know the Fabric loader"; exit 1; }
           VERSION=$(sed -n 's/^mod_version *= *//p' gradle.properties | tr -d ' \r')
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
-          NAME="Create: Ore Excavation Fly $VERSION"
+          NAME="Create: Ore Excavation Fly $VERSION (Confetti Hotfix)"
           META=$(jq -nc --arg name "$NAME" --argjson ids "$IDS" '{
             displayName: $name,
             releaseType: "release",
             changelogType: "markdown",
-            changelog: "New: Radar colours tab in the Mod Menu config. Set the radar dot colour of every vein type there; hex values like $FFFF00, #FFFF00 or FFFF00 are accepted.",
+            changelog: "Confetti Hotfix. Changed: only the Netherite finder remembers prospected veins and shows them as coloured dots on its radar; the other finder tiers show the plain radar. The Prospector Stone only works with a Netherite finder.",
             gameVersions: $ids
           }')
           CODE=$(curl -sS -o response.txt -w '%{http_code}' -H "X-Api-Token: $CF_TOKEN" \
@@ -102,4 +102,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v$VERSION" "$JAR" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v$VERSION" --notes "New: Netherite Ore Vein Finder (48 chunk range, no false echoes). New: prospecting, found veins show on the radar as coloured dots. New: Prospector Stone, a shared memory block that exchanges findings with a Netherite finder and keeps its data when mined. Requires Create Fly (unofficial 26.3 port) and Fabric API."
+          gh release create "v$VERSION" "$JAR" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v$VERSION Confetti Hotfix" --notes "Changed: only the Netherite finder remembers prospected veins and shows them as coloured dots on its radar; the other finder tiers show the plain radar. The Prospector Stone only works with a Netherite finder. Requires Create Fly (unofficial 26.3 port) and Fabric API."
