@@ -107,6 +107,10 @@ public class FinderHud implements ClientModInitializer {
         g.fill(cx - 1, cy - 1, cx + 2, cy + 2, 0xFFFFFFFF); // the player
         g.fill(cx, cy - 4, cx + 1, cy - 1, 0xFFFFFFFF);     // facing
         g.text(mc.font, r.text(), MARGIN, MARGIN + 2 * R + 5, TEXT, true);
+        if (tier == VeinFinderItem.NETHERITE) { // current range in chunks, drawn last so it lies over the dots
+            String range = Integer.toString(r.range());
+            g.text(mc.font, range, cx - mc.font.width(range) / 2, cy + R - 14, 0xFF00FF00, true);
+        }
     }
 
     /** The player's own colour for this vein type, else the colour the server sent. */
