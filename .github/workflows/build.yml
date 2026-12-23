@@ -85,12 +85,12 @@ jobs:
           echo "$VERSIONS" | jq -e '[.[] | select(.name=="Fabric")] | length > 0' >/dev/null || { echo "CurseForge does not know the Fabric loader"; exit 1; }
           VERSION=$(sed -n 's/^mod_version *= *//p' gradle.properties | tr -d ' \r')
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
-          NAME="Create: Ore Excavation Fly $VERSION (Confetti Hotfix)"
+          NAME="Create: Ore Excavation Fly $VERSION (Zoom Update)"
           META=$(jq -nc --arg name "$NAME" --argjson ids "$IDS" '{
             displayName: $name,
             releaseType: "release",
             changelogType: "markdown",
-            changelog: "Confetti Hotfix. Changed: only the Netherite finder remembers prospected veins and shows them as coloured dots on its radar; the other finder tiers show the plain radar. The Prospector Stone only works with a Netherite finder.",
+            changelog: "Zoom Update. New: sneak + right-click the Diamond or Netherite finder (into the air) to switch its range between full, half and quarter (Netherite: 48, 24 and 12 chunks). The radar shows the current range, and at the lowest range veins of known type get their ore name next to the dot. Veins can overlap less when you are close to one.",
             gameVersions: $ids
           }')
           CODE=$(curl -sS -o response.txt -w '%{http_code}' -H "X-Api-Token: $CF_TOKEN" \
@@ -102,4 +102,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v$VERSION" "$JAR" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v$VERSION Confetti Hotfix" --notes "Changed: only the Netherite finder remembers prospected veins and shows them as coloured dots on its radar; the other finder tiers show the plain radar. The Prospector Stone only works with a Netherite finder. Requires Create Fly (unofficial 26.3 port) and Fabric API."
+          gh release create "v$VERSION" "$JAR" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v$VERSION Zoom Update" --notes "Zoom Update. New: sneak + right-click the Diamond or Netherite finder (into the air) to switch its range between full, half and quarter (Netherite: 48, 24 and 12 chunks). The radar shows the current range, and at the lowest range veins of known type get their ore name next to the dot. Requires Create Fly (unofficial 26.3 port) and Fabric API."
