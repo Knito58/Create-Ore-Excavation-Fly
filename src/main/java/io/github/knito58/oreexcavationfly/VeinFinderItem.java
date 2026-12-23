@@ -109,14 +109,32 @@ public class VeinFinderItem extends Item {
         return oldStack.getItem() != newStack.getItem();
     }
 
+    // --- range setting (Netherite only) -----------------------------------------
+
+    /** Share of the full range per setting: 48, 24 and 12 chunks with the default config. */
+    private static final double[] RANGE_SETTING = {1.0, 0.5, 0.25};
+
+    /** Range setting of this stack; only the Netherite finder can be switched, all others use the full range. */
+    private static int rangeSetting(ItemStack stack, int tier) {
+        if (tier != NETHERITE) return 0;
+        return Math.min(RANGE_SETTING.length - 1, stack.getOrDefault(ModBlocks.FINDER_RANGE, 0));
+    }
+
     // --- use and HUD ---------------------------------------------------------
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (level instanceof ServerLevel server) {
             ItemStack stack = player.getItemInHand(hand);
+            if (tier == NETHERITE && player.isShiftKeyDown()) {
+                int next = (rangeSetting(stack, tier) + 1) % RANGE_SETTING.length;
+                stack.set(ModBlocks.FINDER_RANGE, next);
+                player.sendOverlayMessage(Component.translatable("message.oreexcavationfly.finder.range",
+                    Math.round(Config.get().finderRangeChunks * RANGE_FACTOR[tier] * RANGE_SETTING[next])));
+                return InteractionResult.SUCCESS;
+            }
             boolean on = powered(player, stack) || (player instanceof ServerPlayer sp && burn(sp, stack));
-            player.sendOverlayMessage(on ? scan(server, player, tier).text() : Component.translatable("message.oreexcavationfly.finder.no_fuel"));
+            player.sendOverlayMessage(on ? scan(server, player, tier, rangeSetting(stack, tier)).text() : Component.translatable("message.oreexcavationfly.finder.no_fuel"));
             player.getCooldowns().addCooldown(stack, Config.get().finderCooldownTicks);
         }
         return InteractionResult.SUCCESS;
@@ -140,16 +158,16 @@ public class VeinFinderItem extends Item {
             if (on && ((VeinFinderItem) stack.getItem()).tier == NETHERITE) Prospecting.record(player, level);
             if (!ServerPlayNetworking.canSend(player, FinderReading.TYPE)) continue;
             int tier = ((VeinFinderItem) stack.getItem()).tier;
-            ServerPlayNetworking.send(player, on ? scan(level, player, tier)
+            ServerPlayNetworking.send(player, on ? scan(level, player, tier, rangeSetting(stack, tier))
                 : FinderReading.off(tier, Component.translatable("message.oreexcavationfly.finder.no_fuel")));
         }
     }
 
-    static FinderReading scan(ServerLevel server, Player player, int tier) {
+    static FinderReading scan(ServerLevel server, Player player, int tier, int setting) {
         Config cfg = Config.get();
-        int range = (int) Math.round(cfg.finderRangeChunks * RANGE_FACTOR[tier]);
-        int typeRange = (int) Math.round(cfg.finderTypeRangeChunks * RANGE_FACTOR[tier]);
-        int exactRange = (int) Math.round(cfg.finderExactRangeChunks * RANGE_FACTOR[tier]);
+        int range = (int) Math.round(cfg.finderRangeChunks * RANGE_FACTOR[tier] * RANGE_SETTING[setting]);
+        int typeRange = (int) Math.round(cfg.finderTypeRangeChunks * RANGE_FACTOR[tier] * RANGE_SETTING[setting]);
+        int exactRange = (int) Math.round(cfg.finderExactRangeChunks * RANGE_FACTOR[tier] * RANGE_SETTING[setting]);
         int pcx = player.blockPosition().getX() >> 4;
         int pcz = player.blockPosition().getZ() >> 4;
         if (!Config.hasVeins(server)) {

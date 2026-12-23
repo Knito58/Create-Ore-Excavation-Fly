@@ -10,6 +10,7 @@
   "vein.oreexcavationfly.diamond": "Diamond Vein",
   "vein.oreexcavationfly.emerald": "Emerald Vein",
   "item.oreexcavationfly.vein_finder": "Iron Ore Vein Finder",
+  "message.oreexcavationfly.finder.range": "Finder range: %s chunks",
   "message.oreexcavationfly.finder.nothing": "No ore signal in range",
   "message.oreexcavationfly.finder.here": "%s right below you",
   "message.oreexcavationfly.finder.exact": "%s in chunk %s, %s (%s)",

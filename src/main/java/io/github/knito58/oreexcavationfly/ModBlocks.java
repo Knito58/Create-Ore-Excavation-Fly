@@ -33,6 +33,11 @@ public final class ModBlocks {
         BuiltInRegistries.DATA_COMPONENT_TYPE, id("fuel"),
         DataComponentType.<Integer>builder().persistent(ExtraCodecs.NON_NEGATIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
 
+    /** Netherite finder range setting: 0 = full range, 1 = half, 2 = quarter. */
+    public static final DataComponentType<Integer> FINDER_RANGE = Registry.register(
+        BuiltInRegistries.DATA_COMPONENT_TYPE, id("range"),
+        DataComponentType.<Integer>builder().persistent(ExtraCodecs.NON_NEGATIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+
     /** Vein chunks stored in a Prospector Stone; carried by the item so the stone keeps its data when mined. */
     public static final DataComponentType<java.util.List<Long>> STONE_VEINS = Registry.register(
         BuiltInRegistries.DATA_COMPONENT_TYPE, id("veins"),
