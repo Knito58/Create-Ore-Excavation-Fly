@@ -42,6 +42,8 @@ public class VeinFinderItem extends Item {
 
     /** 0 = Copper, 1 = Iron, 2 = Brass, 3 = Diamond, 4 = Netherite. */
     public static final int NETHERITE = 4;
+    /** Diamond and Netherite can switch their range and name veins at the lowest range. */
+    public static final int DIAMOND = 3;
     public final int tier;
 
     public VeinFinderItem(int tier, Properties properties) {
@@ -109,14 +111,14 @@ public class VeinFinderItem extends Item {
         return oldStack.getItem() != newStack.getItem();
     }
 
-    // --- range setting (Netherite only) -----------------------------------------
+    // --- range setting (Diamond and Netherite) -----------------------------------------
 
     /** Share of the full range per setting: 48, 24 and 12 chunks with the default config. */
     private static final double[] RANGE_SETTING = {1.0, 0.5, 0.25};
 
     /** Range setting of this stack; only the Netherite finder can be switched, all others use the full range. */
     private static int rangeSetting(ItemStack stack, int tier) {
-        if (tier != NETHERITE) return 0;
+        if (tier < DIAMOND) return 0;
         return Math.min(RANGE_SETTING.length - 1, stack.getOrDefault(ModBlocks.FINDER_RANGE, 0));
     }
 
@@ -126,7 +128,7 @@ public class VeinFinderItem extends Item {
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (level instanceof ServerLevel server) {
             ItemStack stack = player.getItemInHand(hand);
-            if (tier == NETHERITE && player.isShiftKeyDown()) {
+            if (tier >= DIAMOND && player.isShiftKeyDown()) {
                 int next = (rangeSetting(stack, tier) + 1) % RANGE_SETTING.length;
                 stack.set(ModBlocks.FINDER_RANGE, next);
                 player.sendOverlayMessage(Component.translatable("message.oreexcavationfly.finder.range",
@@ -192,7 +194,9 @@ public class VeinFinderItem extends Item {
             double dist = Math.hypot(dx, dz);
             int sharp = found || d <= exactRange ? 2 : d <= typeRange ? 1 : 0;
             if (sharp == 0) dist = Math.max(typeRange, Math.round(dist / 4.0) * 4.0); // far: rough distance only
-            dots.add(new FinderReading.Dot((float) angle, (float) dist, sharp, found ? l.vein().rgb() : 0, found ? l.vein().id() : ""));
+            // Lowest range: name the veins whose type is known (prospected or inside the type ring).
+            Component label = setting == RANGE_SETTING.length - 1 && tier >= DIAMOND && (found || sharp >= 1) ? vein(l) : Component.empty();
+            dots.add(new FinderReading.Dot((float) angle, (float) dist, sharp, found ? l.vein().rgb() : 0, found ? l.vein().id() : "", label));
             if (found) d = Math.min(d, exactRange); // the text treats it as an exact find
             if (d < bestDist) {
                 bestDist = d;
@@ -208,7 +212,7 @@ public class VeinFinderItem extends Item {
             double dx = e[0] + 0.5 - player.getX() / 16.0;
             double dz = e[1] + 0.5 - player.getZ() / 16.0;
             double angle = Math.atan2(dz, dx) + blur(e[0], e[1], d, range, exactRange) * BLUR_FACTOR[tier];
-            dots.add(new FinderReading.Dot((float) angle, (float) Math.max(typeRange, Math.round(Math.hypot(dx, dz) / 4.0) * 4.0), 0, 0, ""));
+            dots.add(new FinderReading.Dot((float) angle, (float) Math.max(typeRange, Math.round(Math.hypot(dx, dz) / 4.0) * 4.0), 0, 0, "", Component.empty()));
             if (d < bestDist && bestDist > typeRange) { // a real vein inside the type ring always wins
                 bestDist = d;
                 best = new Veins.Located(null, e[0], e[1]);
