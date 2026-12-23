@@ -195,7 +195,7 @@ public class VeinFinderItem extends Item {
             int sharp = found || d <= exactRange ? 2 : d <= typeRange ? 1 : 0;
             if (sharp == 0) dist = Math.max(typeRange, Math.round(dist / 4.0) * 4.0); // far: rough distance only
             // Lowest range: name the veins whose type is known (prospected or inside the type ring).
-            Component label = setting == RANGE_SETTING.length - 1 && tier >= DIAMOND && (found || sharp >= 1) ? vein(l) : Component.empty();
+            Component label = setting == RANGE_SETTING.length - 1 && tier >= DIAMOND && (found || sharp >= 1) ? Component.literal(shortName(l)) : Component.empty();
             dots.add(new FinderReading.Dot((float) angle, (float) dist, sharp, found ? l.vein().rgb() : 0, found ? l.vein().id() : "", label));
             if (found) d = Math.min(d, exactRange); // the text treats it as an exact find
             if (d < bestDist) {
@@ -237,6 +237,16 @@ public class VeinFinderItem extends Item {
             }
         }
         return new FinderReading(tier, true, range, typeRange, exactRange, text, dots);
+    }
+
+    /** Short radar name: no "Vein", no "ore" suffix, first letter capital, rest lower case ("somewhat-ore" becomes "Somewhat"). */
+    static String shortName(Veins.Located l) {
+        String n = l.vein().displayName().getString();
+        if (n.startsWith("vein.")) n = l.vein().id(); // lang key not resolved
+        n = n.replace('-', ' ').replace('_', ' ').trim().toLowerCase(java.util.Locale.ROOT);
+        n = n.replaceAll("\\s+(vein|ore)$", "").replaceAll("^(vein|ore)\\s+", "").trim();
+        if (n.isEmpty()) n = l.vein().id();
+        return Character.toUpperCase(n.charAt(0)) + n.substring(1);
     }
 
     private static Component vein(Veins.Located l) {

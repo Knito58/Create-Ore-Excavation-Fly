@@ -118,7 +118,7 @@ public class FinderHud implements ClientModInitializer {
     /** The ore name at the lower right of a dot, when it fits inside the radar. */
     private static void nameLabel(GuiGraphicsExtractor g, Minecraft mc, FinderReading.Dot d, int bx, int by, int cx, int cy) {
         if (d.label().getString().isEmpty()) return;
-        int x = bx + 4, y = by + 2, w = mc.font.width(d.label());
+        int x = bx + 5, y = by + 3, w = mc.font.width(d.label());
         int ex = x + w - cx, ey = y + 8 - cy; // far lower right corner of the text
         if (ex * ex + ey * ey > (R - 2) * (R - 2)) return;
         g.text(mc.font, d.label(), x, y, argb(RING, 0.8), false);
