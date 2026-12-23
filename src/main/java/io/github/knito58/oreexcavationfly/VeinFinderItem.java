@@ -42,6 +42,8 @@ public class VeinFinderItem extends Item {
 
     /** 0 = Copper, 1 = Iron, 2 = Brass, 3 = Diamond, 4 = Netherite. */
     public static final int NETHERITE = 4;
+    /** Diamond and Netherite can switch their range and name veins at the lowest range. */
+    public static final int DIAMOND = 3;
     public final int tier;
 
     public VeinFinderItem(int tier, Properties properties) {
@@ -109,14 +111,32 @@ public class VeinFinderItem extends Item {
         return oldStack.getItem() != newStack.getItem();
     }
 
+    // --- range setting (Diamond and Netherite) -----------------------------------------
+
+    /** Share of the full range per setting: 48, 24 and 12 chunks with the default config. */
+    private static final double[] RANGE_SETTING = {1.0, 0.5, 0.25};
+
+    /** Range setting of this stack; only the Netherite finder can be switched, all others use the full range. */
+    private static int rangeSetting(ItemStack stack, int tier) {
+        if (tier < DIAMOND) return 0;
+        return Math.min(RANGE_SETTING.length - 1, stack.getOrDefault(ModBlocks.FINDER_RANGE, 0));
+    }
+
     // --- use and HUD ---------------------------------------------------------
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (level instanceof ServerLevel server) {
             ItemStack stack = player.getItemInHand(hand);
+            if (tier >= DIAMOND && player.isShiftKeyDown()) {
+                int next = (rangeSetting(stack, tier) + 1) % RANGE_SETTING.length;
+                stack.set(ModBlocks.FINDER_RANGE, next);
+                player.sendOverlayMessage(Component.translatable("message.oreexcavationfly.finder.range",
+                    Math.round(Config.get().finderRangeChunks * RANGE_FACTOR[tier] * RANGE_SETTING[next])));
+                return InteractionResult.SUCCESS;
+            }
             boolean on = powered(player, stack) || (player instanceof ServerPlayer sp && burn(sp, stack));
-            player.sendOverlayMessage(on ? scan(server, player, tier).text() : Component.translatable("message.oreexcavationfly.finder.no_fuel"));
+            player.sendOverlayMessage(on ? scan(server, player, tier, rangeSetting(stack, tier)).text() : Component.translatable("message.oreexcavationfly.finder.no_fuel"));
             player.getCooldowns().addCooldown(stack, Config.get().finderCooldownTicks);
         }
         return InteractionResult.SUCCESS;
@@ -140,16 +160,16 @@ public class VeinFinderItem extends Item {
             if (on && ((VeinFinderItem) stack.getItem()).tier == NETHERITE) Prospecting.record(player, level);
             if (!ServerPlayNetworking.canSend(player, FinderReading.TYPE)) continue;
             int tier = ((VeinFinderItem) stack.getItem()).tier;
-            ServerPlayNetworking.send(player, on ? scan(level, player, tier)
+            ServerPlayNetworking.send(player, on ? scan(level, player, tier, rangeSetting(stack, tier))
                 : FinderReading.off(tier, Component.translatable("message.oreexcavationfly.finder.no_fuel")));
         }
     }
 
-    static FinderReading scan(ServerLevel server, Player player, int tier) {
+    static FinderReading scan(ServerLevel server, Player player, int tier, int setting) {
         Config cfg = Config.get();
-        int range = (int) Math.round(cfg.finderRangeChunks * RANGE_FACTOR[tier]);
-        int typeRange = (int) Math.round(cfg.finderTypeRangeChunks * RANGE_FACTOR[tier]);
-        int exactRange = (int) Math.round(cfg.finderExactRangeChunks * RANGE_FACTOR[tier]);
+        int range = (int) Math.round(cfg.finderRangeChunks * RANGE_FACTOR[tier] * RANGE_SETTING[setting]);
+        int typeRange = (int) Math.round(cfg.finderTypeRangeChunks * RANGE_FACTOR[tier] * RANGE_SETTING[setting]);
+        int exactRange = (int) Math.round(cfg.finderExactRangeChunks * RANGE_FACTOR[tier] * RANGE_SETTING[setting]);
         int pcx = player.blockPosition().getX() >> 4;
         int pcz = player.blockPosition().getZ() >> 4;
         if (!Config.hasVeins(server)) {
@@ -174,7 +194,9 @@ public class VeinFinderItem extends Item {
             double dist = Math.hypot(dx, dz);
             int sharp = found || d <= exactRange ? 2 : d <= typeRange ? 1 : 0;
             if (sharp == 0) dist = Math.max(typeRange, Math.round(dist / 4.0) * 4.0); // far: rough distance only
-            dots.add(new FinderReading.Dot((float) angle, (float) dist, sharp, found ? l.vein().rgb() : 0, found ? l.vein().id() : ""));
+            // Lowest range: name the veins whose type is known (prospected or inside the type ring).
+            Component label = setting == RANGE_SETTING.length - 1 && tier >= DIAMOND && (found || sharp >= 1) ? Component.literal(shortName(l)) : Component.empty();
+            dots.add(new FinderReading.Dot((float) angle, (float) dist, sharp, found ? l.vein().rgb() : 0, found ? l.vein().id() : "", label));
             if (found) d = Math.min(d, exactRange); // the text treats it as an exact find
             if (d < bestDist) {
                 bestDist = d;
@@ -190,7 +212,7 @@ public class VeinFinderItem extends Item {
             double dx = e[0] + 0.5 - player.getX() / 16.0;
             double dz = e[1] + 0.5 - player.getZ() / 16.0;
             double angle = Math.atan2(dz, dx) + blur(e[0], e[1], d, range, exactRange) * BLUR_FACTOR[tier];
-            dots.add(new FinderReading.Dot((float) angle, (float) Math.max(typeRange, Math.round(Math.hypot(dx, dz) / 4.0) * 4.0), 0, 0, ""));
+            dots.add(new FinderReading.Dot((float) angle, (float) Math.max(typeRange, Math.round(Math.hypot(dx, dz) / 4.0) * 4.0), 0, 0, "", Component.empty()));
             if (d < bestDist && bestDist > typeRange) { // a real vein inside the type ring always wins
                 bestDist = d;
                 best = new Veins.Located(null, e[0], e[1]);
@@ -215,6 +237,16 @@ public class VeinFinderItem extends Item {
             }
         }
         return new FinderReading(tier, true, range, typeRange, exactRange, text, dots);
+    }
+
+    /** Short radar name: no "Vein", no "ore" suffix, first letter capital, rest lower case ("somewhat-ore" becomes "Somewhat"). */
+    static String shortName(Veins.Located l) {
+        String n = l.vein().displayName().getString();
+        if (n.startsWith("vein.")) n = l.vein().id(); // lang key not resolved
+        n = n.replace('-', ' ').replace('_', ' ').trim().toLowerCase(java.util.Locale.ROOT);
+        n = n.replaceAll("\\s+(vein|ore)$", "").replaceAll("^(vein|ore)\\s+", "").trim();
+        if (n.isEmpty()) n = l.vein().id();
+        return Character.toUpperCase(n.charAt(0)) + n.substring(1);
     }
 
     private static Component vein(Veins.Located l) {

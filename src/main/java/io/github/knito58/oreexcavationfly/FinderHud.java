@@ -87,8 +87,10 @@ public class FinderHud implements ClientModInitializer {
                     double a = Math.max(0.6, glow);
                     disc(g, bx, by, 3 + big, argb(0xFFFFFF, a)); // white outline: marks a prospected vein
                     disc(g, bx, by, 2 + big, argb(rgb, a));
+                    nameLabel(g, mc, d, bx, by, cx, cy);
                     continue;
                 }
+                nameLabel(g, mc, d, bx, by, cx, cy);
                 switch (d.sharp()) {
                     case 0 -> disc(g, bx, by, 2 + big, argb(DOT, 0.45 * glow));
                     case 1 -> disc(g, bx, by, 1 + big, argb(DOT, 0.85 * glow));
@@ -107,6 +109,19 @@ public class FinderHud implements ClientModInitializer {
         g.fill(cx - 1, cy - 1, cx + 2, cy + 2, 0xFFFFFFFF); // the player
         g.fill(cx, cy - 4, cx + 1, cy - 1, 0xFFFFFFFF);     // facing
         g.text(mc.font, r.text(), MARGIN, MARGIN + 2 * R + 5, TEXT, true);
+        if (tier >= VeinFinderItem.DIAMOND) { // current range in chunks, drawn last so it lies over the dots
+            String range = r.range() + " chunks";
+            g.text(mc.font, range, cx - mc.font.width(range) / 2, cy + R - 14, argb(RING, 0.8), true);
+        }
+    }
+
+    /** The ore name at the lower right of a dot, when it fits inside the radar. */
+    private static void nameLabel(GuiGraphicsExtractor g, Minecraft mc, FinderReading.Dot d, int bx, int by, int cx, int cy) {
+        if (d.label().getString().isEmpty()) return;
+        int x = bx + 5, y = by + 3, w = mc.font.width(d.label());
+        int ex = x + w - cx, ey = y + 8 - cy; // far lower right corner of the text
+        if (ex * ex + ey * ey > (R - 2) * (R - 2)) return;
+        g.text(mc.font, d.label(), x, y, argb(RING, 0.8), false);
     }
 
     /** The player's own colour for this vein type, else the colour the server sent. */
