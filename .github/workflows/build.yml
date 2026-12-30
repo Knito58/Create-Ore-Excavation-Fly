@@ -102,4 +102,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v$VERSION" "$JAR" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v$VERSION Clipboard Update" --notes "Zoom Update. New: sneak + right-click the Diamond or Netherite finder (into the air) to switch its range between full, half and quarter (Netherite: 48, 24 and 12 chunks). The radar shows the current range, and at the lowest range veins of known type get their ore name next to the dot. Requires Create Fly (unofficial 26.3 port) and Fabric API."
+          gh release create "v$VERSION" "$JAR" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v$VERSION Clipboard Update" --notes "Clipboard Update. New: right-click a Prospector Stone with a Create clipboard (without sneaking) to write a report onto it: the stone owner, position, vein counts, types not found yet, nearest and farthest vein, the prospectors who used the stone, and a list of the nearest known vein of each type with its position. Only prospected veins appear, and the entries can be ticked off as a to-do list. Requires Create Fly (unofficial 26.3 port) and Fabric API."
