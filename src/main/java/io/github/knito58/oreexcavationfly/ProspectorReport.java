@@ -72,6 +72,7 @@ final class ProspectorReport {
         List<List<ClipboardEntry>> pages = new ArrayList<>();
         pages.add(new ArrayList<>(first.subList(0, Math.min(PAGE, first.size()))));
         List<ClipboardEntry> page = new ArrayList<>();
+        if (!sorted.isEmpty()) page.add(line(Component.literal("List of nearest veins").withStyle(ChatFormatting.BOLD)));
         for (Found f : sorted) {
             if (page.size() == PAGE) {
                 page.add(new ClipboardEntry(false, Component.literal(">>>").withStyle(ChatFormatting.DARK_GRAY)));
