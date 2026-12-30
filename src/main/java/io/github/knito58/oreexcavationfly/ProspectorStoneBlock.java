@@ -35,6 +35,7 @@ public class ProspectorStoneBlock extends Block implements EntityBlock {
         if (!level.isClientSide() && placer instanceof Player player
             && level.getBlockEntity(pos) instanceof ProspectorStoneBlockEntity stone && stone.owner() == null) {
             stone.setOwner(player.getName().getString());
+            stone.addContributor(player.getName().getString());
         }
     }
 
@@ -56,6 +57,7 @@ public class ProspectorStoneBlock extends Block implements EntityBlock {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof ProspectorStoneBlockEntity stone) {
             boolean stoneGrew = stone.veins().addAll(Prospecting.get(player));
             Prospecting.add(player, stone.veins());
+            stone.addContributor(player.getName().getString());
             if (stoneGrew) stone.setChanged();
             player.sendOverlayMessage(Component.translatable("message.oreexcavationfly.stone.synced", stone.veins().size()));
         }

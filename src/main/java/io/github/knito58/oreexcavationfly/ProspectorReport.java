@@ -67,6 +67,7 @@ final class ProspectorReport {
             first.add(line("Nearest: " + sorted.get(0).name() + ", " + sorted.get(0).dist + " m " + sorted.get(0).dir));
             if (total > 1) first.add(line("Farthest: " + far.name() + ", " + far.dist + " m " + far.dir));
         }
+        if (!stone.contributors().isEmpty()) first.add(line("Prospectors: " + String.join(", ", stone.contributors())));
 
         List<List<ClipboardEntry>> pages = new ArrayList<>();
         pages.add(new ArrayList<>(first.subList(0, Math.min(PAGE, first.size()))));
