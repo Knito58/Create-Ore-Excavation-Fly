@@ -10,7 +10,9 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -55,8 +57,8 @@ final class ProspectorReport {
 
         String owner = stone.owner() != null ? stone.owner() : "unknown owner";
         List<ClipboardEntry> first = new ArrayList<>();
-        first.add(line(Component.literal("Stone of " + owner).withStyle(ChatFormatting.BOLD)));
-        first.add(line("At " + pos.getX() + ", " + pos.getY() + ", " + pos.getZ()));
+        first.add(line(Component.literal("Stone of " + owner).withStyle(ChatFormatting.BOLD), ModBlocks.PROSPECTOR_STONE.asItem()));
+        first.add(line(Component.literal("At " + pos.getX() + ", " + pos.getY() + ", " + pos.getZ()), Items.COMPASS));
         if (total == 0) {
             first.add(line("No veins stored yet"));
         } else {
@@ -64,10 +66,10 @@ final class ProspectorReport {
             first.add(line(sorted.stream().map(f -> f.name() + " " + counts.get(f.vein.id())).collect(Collectors.joining(", "))));
             List<String> missing = Veins.ALL.stream().filter(v -> !nearest.containsKey(v.id())).map(VeinFinderItem::shortName).toList();
             first.add(line(missing.isEmpty() ? "All types found" : "Not found: " + String.join(", ", missing)));
-            first.add(line("Nearest: " + sorted.get(0).name() + ", " + sorted.get(0).dist + " m " + sorted.get(0).dir));
-            if (total > 1) first.add(line("Farthest: " + far.name() + ", " + far.dist + " m " + far.dir));
+            first.add(line(Component.literal("Nearest: " + sorted.get(0).name() + ", " + sorted.get(0).dist + " m " + sorted.get(0).dir), sorted.get(0).vein.itemOrNull()));
+            if (total > 1) first.add(line(Component.literal("Farthest: " + far.name() + ", " + far.dist + " m " + far.dir), far.vein.itemOrNull()));
         }
-        if (!stone.contributors().isEmpty()) first.add(line("Prospectors: " + String.join(", ", stone.contributors())));
+        if (!stone.contributors().isEmpty()) first.add(line(Component.literal("Prospectors: " + String.join(", ", stone.contributors())), Items.PLAYER_HEAD));
 
         List<List<ClipboardEntry>> pages = new ArrayList<>();
         pages.add(new ArrayList<>(first.subList(0, Math.min(PAGE, first.size()))));
@@ -79,7 +81,7 @@ final class ProspectorReport {
                 pages.add(page);
                 page = new ArrayList<>();
             }
-            page.add(line(f.name() + ": " + f.x + ", " + f.z + " (" + f.dist + " m " + f.dir + ")"));
+            page.add(line(Component.literal(f.name() + ": " + f.x + ", " + f.z + " (" + f.dist + " m " + f.dir + ")"), f.vein.itemOrNull()));
         }
         if (!page.isEmpty()) pages.add(page);
 
@@ -100,5 +102,11 @@ final class ProspectorReport {
 
     private static ClipboardEntry line(net.minecraft.network.chat.MutableComponent text) {
         return new ClipboardEntry(false, text);
+    }
+
+    /** A line with an item icon in front (null: no icon). */
+    private static ClipboardEntry line(net.minecraft.network.chat.MutableComponent text, Item icon) {
+        ClipboardEntry e = new ClipboardEntry(false, text);
+        return icon == null ? e : e.displayItem(new ItemStack(icon), 0);
     }
 }
