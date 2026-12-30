@@ -4,6 +4,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -15,7 +17,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * Shared prospecting memory. Right-click with a Netherite Vein Finder: the player's findings go into
- * the stone and the stone's findings go to the player. Bare hand: shows how many veins it holds.
+ * the stone and the stone's findings go to the player. Create clipboard: gets the stone report. Bare hand: shows how many veins it holds.
  */
 public class ProspectorStoneBlock extends Block implements EntityBlock {
     public ProspectorStoneBlock(Properties properties) {
@@ -28,8 +30,24 @@ public class ProspectorStoneBlock extends Block implements EntityBlock {
     }
 
     @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (!level.isClientSide() && placer instanceof Player player
+            && level.getBlockEntity(pos) instanceof ProspectorStoneBlockEntity stone && stone.owner() == null) {
+            stone.setOwner(player.getName().getString());
+        }
+    }
+
+    @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                           InteractionHand hand, BlockHitResult hit) {
+        if (stack.is(com.zurrtum.create.AllItems.CLIPBOARD)) {
+            if (level instanceof ServerLevel server && level.getBlockEntity(pos) instanceof ProspectorStoneBlockEntity stone) {
+                ProspectorReport.write(stack, server, pos, stone);
+                player.sendOverlayMessage(Component.translatable("message.oreexcavationfly.stone.report"));
+            }
+            return InteractionResult.SUCCESS;
+        }
         if (!(stack.getItem() instanceof VeinFinderItem finder)) return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (finder.tier != VeinFinderItem.NETHERITE) {
             if (!level.isClientSide()) player.sendOverlayMessage(Component.translatable("message.oreexcavationfly.stone.netherite_only"));

@@ -9,7 +9,7 @@
       "modifier": [{
         "type": "minecraft:copy_components",
         "source": "block_entity",
-        "include": ["oreexcavationfly:veins"]
+        "include": ["oreexcavationfly:veins", "oreexcavationfly:owner"]
       }]
     }]
   }],

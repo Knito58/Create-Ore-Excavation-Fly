@@ -22,6 +22,18 @@ public class ProspectorStoneBlockEntity extends BlockEntity {
         super(ModBlocks.PROSPECTOR_STONE_BE, pos, state);
     }
 
+    private String owner;
+
+    /** Name of the first placer, or null for stones placed before owners existed. */
+    public String owner() {
+        return owner;
+    }
+
+    public void setOwner(String owner) {
+        this.owner = owner;
+        setChanged();
+    }
+
     public Set<Long> veins() {
         return veins;
     }
@@ -30,12 +42,14 @@ public class ProspectorStoneBlockEntity extends BlockEntity {
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         output.store("veins", CODEC, List.copyOf(veins));
+        if (owner != null) output.store("owner", Codec.STRING, owner);
     }
 
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder components) {
         super.collectImplicitComponents(components);
         components.set(ModBlocks.STONE_VEINS, List.copyOf(veins));
+        if (owner != null) components.set(ModBlocks.STONE_OWNER, owner);
     }
 
     @Override
@@ -43,6 +57,7 @@ public class ProspectorStoneBlockEntity extends BlockEntity {
         super.applyImplicitComponents(components);
         veins.clear();
         veins.addAll(components.getOrDefault(ModBlocks.STONE_VEINS, List.of()));
+        owner = components.get(ModBlocks.STONE_OWNER);
     }
 
     @Override
@@ -50,5 +65,6 @@ public class ProspectorStoneBlockEntity extends BlockEntity {
         super.loadAdditional(input);
         veins.clear();
         input.read("veins", CODEC).ifPresent(veins::addAll);
+        owner = input.read("owner", Codec.STRING).orElse(null);
     }
 }

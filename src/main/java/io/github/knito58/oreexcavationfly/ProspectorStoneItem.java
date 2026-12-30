@@ -21,6 +21,8 @@ public class ProspectorStoneItem extends BlockItem {
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, display, tooltip, flag);
+        String owner = stack.get(ModBlocks.STONE_OWNER);
+        if (owner != null) tooltip.accept(Component.translatable("tooltip.oreexcavationfly.stone_owner", owner).withStyle(ChatFormatting.GRAY));
         List<Long> veins = stack.get(ModBlocks.STONE_VEINS);
         if (veins != null) {
             tooltip.accept(Component.translatable("tooltip.oreexcavationfly.stone", veins.size()).withStyle(ChatFormatting.GRAY));
