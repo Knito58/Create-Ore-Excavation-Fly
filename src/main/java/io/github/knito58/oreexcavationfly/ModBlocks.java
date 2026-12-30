@@ -44,6 +44,18 @@ public final class ModBlocks {
         DataComponentType.<java.util.List<Long>>builder().persistent(com.mojang.serialization.Codec.LONG.listOf())
             .networkSynchronized(ByteBufCodecs.VAR_LONG.apply(ByteBufCodecs.list())).build());
 
+    /** Name of the player who first placed a Prospector Stone; stays on the stone and its item for good. */
+    public static final DataComponentType<String> STONE_OWNER = Registry.register(
+        BuiltInRegistries.DATA_COMPONENT_TYPE, id("owner"),
+        DataComponentType.<String>builder().persistent(com.mojang.serialization.Codec.STRING)
+            .networkSynchronized(ByteBufCodecs.STRING_UTF8).build());
+
+    /** Names of the players who synced with a Prospector Stone, oldest first. */
+    public static final DataComponentType<java.util.List<String>> STONE_CONTRIBUTORS = Registry.register(
+        BuiltInRegistries.DATA_COMPONENT_TYPE, id("contributors"),
+        DataComponentType.<java.util.List<String>>builder().persistent(com.mojang.serialization.Codec.STRING.listOf())
+            .networkSynchronized(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list())).build());
+
     private static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(OreExcavationFly.MOD_ID, path);
     }

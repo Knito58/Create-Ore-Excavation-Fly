@@ -241,11 +241,15 @@ public class VeinFinderItem extends Item {
 
     /** Short radar name: no "Vein", no "ore" suffix, first letter capital, rest lower case ("somewhat-ore" becomes "Somewhat"). */
     static String shortName(Veins.Located l) {
-        String n = l.vein().displayName().getString();
-        if (n.startsWith("vein.")) n = l.vein().id(); // lang key not resolved
+        return shortName(l.vein());
+    }
+
+    static String shortName(Veins.Vein v) {
+        String n = v.displayName().getString();
+        if (n.startsWith("vein.")) n = v.id(); // lang key not resolved
         n = n.replace('-', ' ').replace('_', ' ').trim().toLowerCase(java.util.Locale.ROOT);
         n = n.replaceAll("\\s+(vein|ore)$", "").replaceAll("^(vein|ore)\\s+", "").trim();
-        if (n.isEmpty()) n = l.vein().id();
+        if (n.isEmpty()) n = v.id();
         return Character.toUpperCase(n.charAt(0)) + n.substring(1);
     }
 
