@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
 final class ProspectorReport {
     private ProspectorReport() {}
 
-    private static final int PAGE = 7;
+    private static final int PAGE = 11;
     private static final String[] COMPASS = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
 
     private record Found(Veins.Vein vein, int x, int z, int dist, String dir) {
